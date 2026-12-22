@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Serak 6-Week Training App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            accent: {
+              DEFAULT: '#ea580c',
+              hover: '#c2410c',
+              soft: 'rgba(234, 88, 12, 0.14)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Mobile-first iPhone ergonomics */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior-y: none;
+      margin: 0;
+      padding: 0;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+
+    /* Smooth accordion for Form Cues */
+    .cue-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.25s ease-out;
+    }
+    .cue-content.open {
+      grid-template-rows: 1fr;
+    }
+    .cue-inner {
+      overflow: hidden;
+    }
+
+    /* Safe area spacing for iPhone home indicator & notch */
+    .pb-safe {
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+    }
+    .pt-safe {
+      padding-top: max(env(safe-area-inset-top, 0px), 12px);
+    }
+    .bottom-bar-offset {
+      padding-bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), 12px));
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-zinc-950 text-zinc-100 antialiased selection:bg-orange-500/30">
+
+  <!-- Main App Shell (Centered mobile frame on desktop, full width on phone) -->
+  <div class="mx-auto max-w-md min-h-screen flex flex-col bg-zinc-950 shadow-2xl relative border-x border-zinc-900/60">
+
+    <!-- STICKY TOP HEADER -->
+    <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-xl border-b border-zinc-800/80 pt-safe px-4 pb-3">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_#f97316]"></span>
+            <h1 class="text-base font-extrabold tracking-tight text-white leading-none">SERAK 6-WEEK</h1>
+          </div>
+          <p class="text-[11px] text-zinc-400 mt-0.5 font-medium">Daily Mobility &amp; Strength</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Guardrails Info Button -->
+          <button id="openGuardrailsBtn" type="button" aria-label="Guardrails"
+            class="h-9 px-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 active:scale-95 transition flex items-center gap-1.5 text-xs font-semibold">
+            <svg class="w-4 h-4 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+            Rules
+          </button>
+
+          <!-- Streak Badge -->
+          <div class="h-9 px-3 rounded-xl bg-orange-500/10 border border-orange-500/30 flex items-center gap-1.5">
+            <span class="text-sm leading-none">🔥</span>
+            <span id="streakCount" class="text-xs font-extrabold text-orange-400 tabular-nums">0</span>
+            <span class="text-[10px] font-semibold text-orange-300/80 uppercase tracking-wide">d</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase Selector Pill Group -->
+      <div class="grid grid-cols-3 gap-1.5 p-1 bg-zinc-900 rounded-xl border border-zinc-800/80">
+        <button data-phase="1" class="phase-btn py-2 rounded-lg text-[11px] font-bold transition-all active:scale-95">
+          Phase 1<span class="block text-[9px] font-medium opacity-75">Wks 1–2</span>
+        </button>
+        <button data-phase="2" class="phase-btn py-2 rounded-lg text-[11px] font-bold transition-all active:scale-95">
+          Phase 2<span class="block text-[9px] font-medium opacity-75">Wks 3–4</span>
+        </button>
+        <button data-phase="3" class="phase-btn py-2 rounded-lg text-[11px] font-bold transition-all active:scale-95">
+          Phase 3<span class="block text-[9px] font-medium opacity-75">Wks 5–6</span>
+        </button>
+      </div>
+
+      <!-- Workout Progress Bar (hidden on Log tab) -->
+      <div id="progressBarContainer" class="mt-3">
+        <div class="flex items-center justify-between text-[11px] font-semibold mb-1.5">
+          <span id="currentTabLabel" class="text-zinc-300">Daily Pre-Djurus Primer</span>
+          <span id="progressText" class="text-orange-400 tabular-nums">0 / 0 sets</span>
+        </div>
+        <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+          <div id="progressBarFill" class="h-full bg-gradient-to-r from-orange-600 to-amber-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="appMain" class="flex-1 px-4 pt-4 bottom-bar-offset space-y-3.5">
+      <!-- Populated dynamically by JS -->
+    </main>
+
+    <!-- GLOBAL FLOATING REST TIMER BAR (Positioned above bottom tab bar) -->
+    <div id="restTimerBar" class="fixed left-1/2 -translate-x-1/2 w-full max-w-md z-30 px-3 transition-all duration-300" style="bottom: calc(68px + max(env(safe-area-inset-bottom, 0px), 10px));">
+      <div class="bg-zinc-900/95 backdrop-blur-xl border border-zinc-700/80 rounded-2xl p-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.65)]">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <button id="restToggleBtn" type="button"
+              class="h-10 w-10 rounded-xl bg-orange-600 hover:bg-orange-500 active:scale-95 text-white flex items-center justify-center transition shadow-md shrink-0">
+              <svg id="restPlayIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="restPauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 leading-none">Rest Timer</p>
+              <p id="restTimeDisplay" class="text-lg font-extrabold text-white tabular-nums leading-tight">01:00</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button data-rest-add="-15" class="rest-adjust-btn h-8 px-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-bold active:scale-95 transition">-15</button>
+            <button data-rest-add="15" class="rest-adjust-btn h-8 px-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-bold active:scale-95 transition">+15</button>
+            <button id="restResetBtn" type="button" class="h-8 px-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[11px] font-bold active:scale-95 transition">Reset</button>
+          </div>
+        </div>
+        <!-- Rest timer linear progress -->
+        <div class="w-full h-1 bg-zinc-800 rounded-full overflow-hidden mt-2">
+          <div id="restProgressFill" class="h-full bg-orange-500 transition-all duration-300" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM TAB BAR -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-zinc-950/95 backdrop-blur-xl border-t border-zinc-800/90 pb-safe px-2 pt-1.5">
+      <div class="grid grid-cols-4 gap-1">
+        <button data-tab="primer" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition active:scale-95">
+          <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <span class="text-[10px] font-bold">Primer</span>
+        </button>
+
+        <button data-tab="dayA" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition active:scale-95">
+          <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          </svg>
+          <span class="text-[10px] font-bold">Day A</span>
+        </button>
+
+        <button data-tab="dayB" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition active:scale-95">
+          <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span class="text-[10px] font-bold">Day B</span>
+        </button>
+
+        <button data-tab="log" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition active:scale-95">
+          <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+          </svg>
+          <span class="text-[10px] font-bold">Log</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- GUARDRAILS MODAL -->
+    <div id="guardrailsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+      <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-orange-500/15 text-orange-400">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+            </span>
+            <h2 class="text-lg font-extrabold text-white">Training Guardrails</h2>
+          </div>
+          <button id="closeGuardrailsBtn" type="button" class="w-8 h-8 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center">✕</button>
+        </div>
+
+        <ul class="space-y-3 text-sm text-zinc-300">
+          <li class="flex items-start gap-2.5 bg-zinc-950/60 p-3 rounded-2xl border border-zinc-800/80">
+            <span class="text-orange-400 font-extrabold mt-0.5">01</span>
+            <span><strong class="text-white">Stop before joint pinch:</strong> Muscular burn is fine; anterior hip pinching or inner-knee sharpness means reduce depth immediately with a block or torso lean.</span>
+          </li>
+          <li class="flex items-start gap-2.5 bg-zinc-950/60 p-3 rounded-2xl border border-zinc-800/80">
+            <span class="text-orange-400 font-extrabold mt-0.5">02</span>
+            <span><strong class="text-white">Keep working heel flat:</strong> Glue the heel down in Cossacks and track the knee over your 2nd/3rd toe. Use a small heel wedge if needed in Phase 1.</span>
+          </li>
+          <li class="flex items-start gap-2.5 bg-zinc-950/60 p-3 rounded-2xl border border-zinc-800/80">
+            <span class="text-orange-400 font-extrabold mt-0.5">03</span>
+            <span><strong class="text-white">Deload every 4th week:</strong> Cut total sets in half for 3–4 days if your daily <em>djurus</em> crispness drops or hips feel stiff.</span>
+          </li>
+        </ul>
+
+        <button id="gotItGuardrailsBtn" type="button" class="w-full py-3 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-sm active:scale-[0.99] transition">
+          Got It — Back to Training
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION (Replaces alert()) -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+      <div class="px-4 py-2.5 rounded-2xl bg-zinc-100 text-zinc-950 font-bold text-xs shadow-2xl flex items-center gap-2 whitespace-nowrap">
+        <span id="toastIcon">✅</span>
+        <span id="toastMsg">Saved!</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT PROGRAM DATA BY PHASE & TAB
+    // =========================================================================
+    const PROGRAM = {
+      primer: {
+        title: 'Daily Pre-Djurus Primer',
+        subtitle: 'Every Day • 3–5 min before djurus',
+        exercises: [
+          {
+            id: 'p_openbook',
+            name: 'Open-Book Thoracic Rotations',
+            targetText: '2 sets × 6 reps/side',
+            sets: 2,
+            defaultReps: 6,
+            unilateral: true,
+            cue: 'Squeeze a block or pillow between knees so lower back stays locked. Exhale as your chest opens toward the floor.'
+          },
+          {
+            id: 'p_bentcalf',
+            name: 'Bent-Knee Calf Raises',
+            targetText: '2 sets × 10 reps',
+            sets: 2,
+            defaultReps: 10,
+            unilateral: false,
+            cue: '30° knee bend, slow lower to wake up the soleus for deep ankle flexion.'
+          },
+          {
+            id: 'p_seiza',
+            name: 'Tucked-Toe Seiza Sit',
+            targetText: '1–2 sets × 30–45s timer',
+            sets: 2,
+            defaultReps: 1,
+            timerSeconds: 30,
+            unilateral: false,
+            cue: 'Kneel with toes tucked, ease off with hands on the floor if intense.'
+          }
+        ]
+      },
+      dayA: {
+        title: 'Day A: Lateral + Base',
+        subtitle: 'Cossacks • Daily Djurus • Horse Stance',
+        phases: {
+          1: [
+            {
+              id: 'a1_cossack',
+              name: 'Assisted Cossack Squats',
+              targetText: '3 × 6–8/side • 2s bottom pause',
+              sets: 3,
+              defaultReps: 6,
+              unilateral: true,
+              cue: 'Hold a doorframe, rack, or strap out front. Keep working heel flat and use a heel wedge if needed.'
+            },
+            {
+              id: 'a1_abduct',
+              name: 'Side-Lying Hip Abductions',
+              targetText: '2 × 12/side',
+              sets: 2,
+              defaultReps: 12,
+              unilateral: true,
+              cue: 'Keep top leg straight and stacked directly over your hip. Toes straight/slightly down for glute medius.'
+            },
+            {
+              id: 'a1_djurus',
+              name: 'Daily Djurus Practice',
+              targetText: '1 session • Complete',
+              sets: 1,
+              defaultReps: 1,
+              isToggle: true,
+              unilateral: false,
+              cue: 'Perform your daily djurus with rooted posture and crisp transitions before your finisher.'
+            },
+            {
+              id: 'a1_horse',
+              name: 'Horse Stance (High / Quarter Depth)',
+              targetText: '3 × 30–45s timer • 60s rest',
+              sets: 3,
+              defaultReps: 1,
+              timerSeconds: 30,
+              unilateral: false,
+              cue: 'Thighs at ~45°. Screw feet into the floor, tuck tailbone slightly under, and keep knees over toes.'
+            }
+          ],
+          2: [
+            {
+              id: 'a2_cossack',
+              name: 'Counterbalanced Cossack Squats',
+              targetText: '3 × 6–8/side • 10–15 lb • 2s pause',
+              sets: 3,
+              defaultReps: 6,
+              unilateral: true,
+              cue: 'Hold a 10–15 lb weight straight out at chest height to shift your center of gravity forward.'
+            },
+            {
+              id: 'a2_eccentric',
+              name: '3s Eccentric Box Cossacks',
+              targetText: '3 × 5/side • 3s lower',
+              sets: 3,
+              defaultReps: 5,
+              unilateral: true,
+              cue: 'Lower for 3 full seconds to lightly tap a low box or yoga blocks without relaxing, then drive up.'
+            },
+            {
+              id: 'a2_djurus',
+              name: 'Daily Djurus Practice',
+              targetText: '1 session • Complete',
+              sets: 1,
+              defaultReps: 1,
+              isToggle: true,
+              unilateral: false,
+              cue: 'Perform your daily djurus cleanly with relaxed shoulders and rooted footwork.'
+            },
+            {
+              id: 'a2_horse',
+              name: 'Horse Stance (Mid Depth)',
+              targetText: '4 × 45–60s timer • 60s rest',
+              sets: 4,
+              defaultReps: 1,
+              timerSeconds: 45,
+              unilateral: false,
+              cue: 'Hips a few inches above knee height. Breathe steadily into your belly—do not hold your breath.'
+            }
+          ],
+          3: [
+            {
+              id: 'a3_cossack',
+              name: 'Bodyweight Cossack Squats',
+              targetText: '3 × 6–8/side • 3s pause',
+              sets: 3,
+              defaultReps: 6,
+              unilateral: true,
+              cue: 'Working heel glued flat, straight-leg toes pointed straight up at the ceiling.'
+            },
+            {
+              id: 'a3_shifts',
+              name: 'Low Cossack Side-to-Side Transitions',
+              targetText: '3 × 6 shifts',
+              sets: 3,
+              defaultReps: 6,
+              unilateral: false,
+              cue: 'Stay as low as possible as you shift horizontally from right to left without standing up.'
+            },
+            {
+              id: 'a3_djurus',
+              name: 'Daily Djurus Practice',
+              targetText: '1 session • Complete',
+              sets: 1,
+              defaultReps: 1,
+              isToggle: true,
+              unilateral: false,
+              cue: 'Full daily djurus focus on low transitions and waist whip.'
+            },
+            {
+              id: 'a3_horse',
+              name: 'Horse Stance (Parallel Depth)',
+              targetText: '3–4 × 60–90s timer (or 3×30s weighted)',
+              sets: 4,
+              defaultReps: 1,
+              timerSeconds: 60,
+              unilateral: false,
+              cue: 'Thighs parallel to the floor (90° knee bend). Optional: 3×30s holding 10–15 lb out front.'
+            }
+          ]
+        }
+      },
+      dayB: {
+        title: 'Day B: Rotation + Coil',
+        subtitle: '90-90 • Sempok • Djurus • Pallof',
+        phases: {
+          1: [
+            {
+              id: 'b1_9090',
+              name: '90-90 Internal Rotation Lift-Offs',
+              targetText: '3 × 6/side • 2s hold',
+              sets: 3,
+              defaultReps: 6,
+              unilateral: true,
+              cue: 'Lean away from back leg as needed. Keep back knee pinned to the floor while lifting the back ankle.'
+            },
+            {
+              id: 'b1_sempok',
+              name: 'Assisted Sempok Drops',
+              targetText: '3 × 5/side',
+              sets: 3,
+              defaultReps: 5,
+              unilateral: true,
+              cue: 'Fold one knee inward across your centerline. Use a hand on the floor or a yoga block under your hip.'
+            },
+            {
+              id: 'b1_djurus',
+              name: 'Daily Djurus Practice',
+              targetText: '1 session • Complete',
+              sets: 1,
+              defaultReps: 1,
+              isToggle: true,
+              unilateral: false,
+              cue: 'Daily djurus focusing on smooth hip internal rotation and low drops.'
+            },
+            {
+              id: 'b1_pallof',
+              name: 'Isometric Banded Pallof Press',
+              targetText: '3 × 10/side • 2s pause',
+              sets: 3,
+              defaultReps: 10,
+              unilateral: true,
+              cue: 'Wide athletic base. Press band straight out and resist torso rotation for 2 seconds.'
+            },
+            {
+              id: 'b1_calf',
+              name: 'Straight-Knee Calf Raises (3s Eccentric)',
+              targetText: '2 × 10 reps',
+              sets: 2,
+              defaultReps: 10,
+              unilateral: false,
+              cue: 'Take 3 full seconds lowering down on every rep to build ankle and tendon resilience.'
+            }
+          ],
+          2: [
+            {
+              id: 'b2_9090',
+              name: '90-90 Lift-Offs (Sitting Taller)',
+              targetText: '3 × 8/side • 3s hold',
+              sets: 3,
+              defaultReps: 8,
+              unilateral: true,
+              cue: 'Sit closer to upright to shorten the lever and force the hip capsule to work harder.'
+            },
+            {
+              id: 'b2_sempok',
+              name: 'Controlled Sempok Drops (Hands-Free)',
+              targetText: '3 × 5/side • 3s down',
+              sets: 3,
+              defaultReps: 5,
+              unilateral: true,
+              cue: 'Hands-free lowering taking 3 full seconds to the floor or a lower block. Light fingertip assist to stand.'
+            },
+            {
+              id: 'b2_djurus',
+              name: 'Daily Djurus Practice',
+              targetText: '1 session • Complete',
+              sets: 1,
+              defaultReps: 1,
+              isToggle: true,
+              unilateral: false,
+              cue: 'Daily djurus connecting rooted hips with independent upper-body coil.'
+            },
+            {
+              id: 'b2_pallof',
+              name: 'Pallof Press with Gelek Coil',
+              targetText: '3 × 8/side',
+              sets: 3,
+              defaultReps: 8,
+              unilateral: true,
+              cue: 'Quarter horse stance. Press out, then rotate ONLY ribcage/shoulders while hips stay frozen forward.'
+            },
+            {
+              id: 'b2_calf',
+              name: 'Weighted / Single-Leg Bent-Knee Calf Raises',
+              targetText: '3 × 10/side',
+              sets: 3,
+              defaultReps: 10,
+              unilateral: true,
+              cue: '30° knee bend, 3-second lowering phase to build deep squat soleus strength.'
+            }
+          ],
+          3: [
+            {
+              id: 'b3_9090',
+              name: '90-90 Hover-to-Sweep Transitions',
+              targetText: '3 × 6/side',
+              sets: 3,
+              defaultReps: 6,
+              unilateral: true,
+              cue: 'Lift back ankle and sweep the entire bent leg smoothly forward without touching the floor.'
+            },
+            {
+              id: 'b3_sempok',
+              name: 'Full Hands-Free Sempok Drop & Stand',
+              targetText: '3 × 5/side',
+              sets: 3,
+              defaultReps: 5,
+              unilateral: true,
+              cue: 'Drop smoothly from standing, pause 1s upright, and drive straight back up with zero rocking.'
+            },
+            {
+              id: 'b3_djurus',
+              name: 'Daily Djurus Practice',
+              targetText: '1 session • Complete',
+              sets: 1,
+              defaultReps: 1,
+              isToggle: true,
+              unilateral: false,
+              cue: 'Full daily djurus integrating fast internal drops and waist whip.'
+            },
+            {
+              id: 'b3_pallof',
+              name: 'Explosive Pallof Coil (Gelek)',
+              targetText: '3 × 8/side',
+              sets: 3,
+              defaultReps: 8,
+              unilateral: true,
+              cue: 'Low horse stance. Snap ribcage into rotation quickly, hold 1s with zero hip drift, return slowly.'
+            },
+            {
+              id: 'b3_calf',
+              name: 'Paused Bottom Bent-Knee Calf Raises',
+              targetText: '3 × 12/side • 2s pause',
+              sets: 3,
+              defaultReps: 12,
+              unilateral: true,
+              cue: 'Pause 2 full seconds at the very bottom stretch of every rep.'
+            }
+          ]
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'serak_6week_app_v1';
+
+    function getTodayKey() {
+      const d = new Date();
+      return d.toISOString().split('T')[0]; // YYYY-MM-DD
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn('Could not read localStorage', e);
+      }
+      return {
+        phase: 1,
+        activeTab: 'dayA',
+        streak: 0,
+        lastCompletedDate: null,
+        todayDate: getTodayKey(),
+        progress: {}, // { [exerciseId]: { setsDone: [bool...], reps: num, side: 'L'|'R' } }
+        history: []   // [ { date, phase, day, timestamp } ]
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save localStorage', e);
+      }
+    }
+
+    let state = loadState();
+    // Auto-reset today's checkmarks if the calendar date changed
+    if (state.todayDate !== getTodayKey()) {
+      state.todayDate = getTodayKey();
+      state.progress = {};
+      saveState();
+    }
+
+    // Active card timers in memory: { [exerciseId]: { remaining, duration, running, intervalId } }
+    const cardTimers = {};
+
+    // Global Rest Timer state
+    let restTimer = {
+      duration: 60,
+      remaining: 60,
+      running: false,
+      intervalId: null
+    };
+
+    // =========================================================================
+    // 3. WEB AUDIO BEEP (No external URLs)
+    // =========================================================================
+    function playBeep(freq = 880, durationMs = 260, count = 2) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        for (let i = 0; i < count; i++) {
+          const start = ctx.currentTime + i * (durationMs / 1000 + 0.12);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.25, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + durationMs / 1000);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + durationMs / 1000 + 0.02);
+        }
+      } catch (e) {
+        console.warn('Audio playback skipped:', e);
+      }
+    }
+
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function getExState(ex) {
+      if (!state.progress[ex.id]) {
+        state.progress[ex.id] = {
+          setsDone: Array(ex.sets).fill(false),
+          reps: ex.defaultReps || 6,
+          side: 'L'
+        };
+      }
+      return state.progress[ex.id];
+    }
+
+    function getExercisesForCurrentTab() {
+      if (state.activeTab === 'primer') return PROGRAM.primer.exercises;
+      if (state.activeTab === 'dayA') return PROGRAM.dayA.phases[state.phase];
+      if (state.activeTab === 'dayB') return PROGRAM.dayB.phases[state.phase];
+      return [];
+    }
+
+    // =========================================================================
+    // 4. GLOBAL REST TIMER
+    // =========================================================================
+    function updateRestTimerUI() {
+      document.getElementById('restTimeDisplay').textContent = formatTime(restTimer.remaining);
+      const pct = restTimer.duration > 0 ? (restTimer.remaining / restTimer.duration) * 100 : 0;
+      document.getElementById('restProgressFill').style.width = `${pct}%`;
+      document.getElementById('restPlayIcon').classList.toggle('hidden', restTimer.running);
+      document.getElementById('restPauseIcon').classList.toggle('hidden', !restTimer.running);
+    }
+
+    function toggleRestTimer() {
+      if (restTimer.running) {
+        clearInterval(restTimer.intervalId);
+        restTimer.running = false;
+      } else {
+        if (restTimer.remaining <= 0) restTimer.remaining = restTimer.duration;
+        restTimer.running = true;
+        restTimer.intervalId = setInterval(() => {
+          restTimer.remaining -= 1;
+          if (restTimer.remaining <= 0) {
+            restTimer.remaining = 0;
+            restTimer.running = false;
+            clearInterval(restTimer.intervalId);
+            playBeep(784, 220, 3);
+            showToast('Rest complete — next set!', '⏱️');
+          }
+          updateRestTimerUI();
+        }, 1000);
+      }
+      updateRestTimerUI();
+    }
+
+    function resetRestTimer() {
+      clearInterval(restTimer.intervalId);
+      restTimer.running = false;
+      restTimer.remaining = restTimer.duration;
+      updateRestTimerUI();
+    }
+
+    function adjustRestTimer(delta) {
+      restTimer.duration = Math.max(15, Math.min(300, restTimer.duration + delta));
+      restTimer.remaining = Math.max(0, Math.min(restTimer.duration, restTimer.remaining + delta));
+      updateRestTimerUI();
+    }
+
+    // =========================================================================
+    // 5. CARD COUNTDOWN TIMERS
+    // =========================================================================
+    function getCardTimer(ex) {
+      if (!cardTimers[ex.id]) {
+        cardTimers[ex.id] = {
+          duration: ex.timerSeconds || 30,
+          remaining: ex.timerSeconds || 30,
+          running: false,
+          intervalId: null
+        };
+      }
+      return cardTimers[ex.id];
+    }
+
+    function toggleCardTimer(exId, defaultSec) {
+      const t = cardTimers[exId] || (cardTimers[exId] = { duration: defaultSec, remaining: defaultSec, running: false, intervalId: null });
+      if (t.running) {
+        clearInterval(t.intervalId);
+        t.running = false;
+      } else {
+        if (t.remaining <= 0) t.remaining = t.duration;
+        t.running = true;
+        t.intervalId = setInterval(() => {
+          t.remaining -= 1;
+          if (t.remaining <= 0) {
+            t.remaining = 0;
+            t.running = false;
+            clearInterval(t.intervalId);
+            playBeep(988, 250, 2);
+            showToast('Hold complete!', '🔔');
+          }
+          updateSingleCardTimerDOM(exId);
+        }, 1000);
+      }
+      updateSingleCardTimerDOM(exId);
+    }
+
+    function resetCardTimer(exId) {
+      const t = cardTimers[exId];
+      if (!t) return;
+      clearInterval(t.intervalId);
+      t.running = false;
+      t.remaining = t.duration;
+      updateSingleCardTimerDOM(exId);
+    }
+
+    function updateSingleCardTimerDOM(exId) {
+      const t = cardTimers[exId];
+      if (!t) return;
+      const disp = document.getElementById(`timer-disp-${exId}`);
+      const bar = document.getElementById(`timer-bar-${exId}`);
+      const btn = document.getElementById(`timer-btn-${exId}`);
+      if (disp) disp.textContent = formatTime(t.remaining);
+      if (bar) bar.style.width = `${(t.remaining / t.duration) * 100}%`;
+      if (btn) btn.textContent = t.running ? 'Pause' : 'Start';
+    }
+
+    // =========================================================================
+    // 6. COMPLETE SESSION & STREAK LOGIC
+    // =========================================================================
+    function completeCurrentSession() {
+      const today = getTodayKey();
+      const dayLabel = state.activeTab === 'dayA' ? 'Day A (Lateral + Base)' : state.activeTab === 'dayB' ? 'Day B (Rotation + Coil)' : 'Pre-Djurus Primer';
+
+      // Update streak if not already credited today
+      if (state.lastCompletedDate !== today) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yKey = yesterday.toISOString().split('T')[0];
+        state.streak = (state.lastCompletedDate === yKey) ? state.streak + 1 : 1;
+        state.lastCompletedDate = today;
+      }
+
+      state.history.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        phase: `Phase ${state.phase}`,
+        day: dayLabel
+      });
+
+      saveState();
+      playBeep(660, 150, 2);
+      showToast(`${dayLabel} logged!`, '🔥');
+      render();
+    }
+
+    function resetToday() {
+      state.progress = {};
+      saveState();
+      showToast('Today’s progress reset', '🔄');
+      render();
+    }
+
+    // =========================================================================
+    // 7. RENDERING
+    // =========================================================================
+    function renderHeaderControls() {
+      document.getElementById('streakCount').textContent = state.streak;
+
+      // Phase buttons
+      document.querySelectorAll('.phase-btn').forEach(btn => {
+        const p = Number(btn.dataset.phase);
+        if (p === state.phase) {
+          btn.className = 'phase-btn py-2 rounded-lg text-[11px] font-bold transition-all active:scale-95 bg-orange-600 text-white shadow-sm';
+        } else {
+          btn.className = 'phase-btn py-2 rounded-lg text-[11px] font-bold transition-all active:scale-95 text-zinc-400 hover:text-zinc-200';
+        }
+      });
+
+      // Bottom Tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        if (isActive) {
+          btn.classList.add('text-orange-400', 'bg-orange-500/10');
+          btn.classList.remove('text-zinc-500');
+        } else {
+          btn.classList.remove('text-orange-400', 'bg-orange-500/10');
+          btn.classList.add('text-zinc-500');
+        }
+      });
+
+      // Progress bar
+      const pBar = document.getElementById('progressBarContainer');
+      if (state.activeTab === 'log') {
+        pBar.classList.add('hidden');
+        return;
+      }
+      pBar.classList.remove('hidden');
+
+      const exercises = getExercisesForCurrentTab();
+      let totalSets = 0;
+      let doneSets = 0;
+      exercises.forEach(ex => {
+        const st = getExState(ex);
+        totalSets += ex.sets;
+        doneSets += st.setsDone.filter(Boolean).length;
+      });
+      const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
+
+      const tabTitle = state.activeTab === 'primer'
+        ? PROGRAM.primer.title
+        : state.activeTab === 'dayA'
+          ? PROGRAM.dayA.title
+          : PROGRAM.dayB.title;
+
+      document.getElementById('currentTabLabel').textContent = tabTitle;
+      document.getElementById('progressText').textContent = `${doneSets} / ${totalSets} sets`;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+    }
+
+    function renderWorkoutView() {
+      const exercises = getExercisesForCurrentTab();
+      const meta = state.activeTab === 'primer' ? PROGRAM.primer : state.activeTab === 'dayA' ? PROGRAM.dayA : PROGRAM.dayB;
+
+      let html = `
+        <div class="flex items-center justify-between pt-0.5">
+          <div>
+            <h2 class="text-lg font-extrabold text-white tracking-tight">${meta.title}</h2>
+            <p class="text-xs text-zinc-400">${meta.subtitle}</p>
+          </div>
+          <button onclick="resetToday()" type="button" class="text-[11px] font-semibold text-zinc-400 hover:text-zinc-200 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 active:scale-95 transition">
+            Reset Today
+          </button>
+        </div>
+      `;
+
+      exercises.forEach(ex => {
+        const st = getExState(ex);
+        const allDone = st.setsDone.every(Boolean);
+
+        // Set circles HTML
+        const setCircles = st.setsDone.map((done, idx) => `
+          <button type="button" data-toggle-set="${ex.id}" data-set-idx="${idx}"
+            class="h-11 min-w-[44px] px-3 rounded-xl font-extrabold text-xs border transition active:scale-90 flex items-center justify-center gap-1
+            ${done
+              ? 'bg-orange-600 border-orange-500 text-white shadow-[0_0_12px_rgba(234,88,12,0.35)]'
+              : 'bg-zinc-950 border-zinc-700 text-zinc-300 hover:border-zinc-500'}">
+            ${ex.isToggle ? (done ? '✓ Djurus Done' : 'Mark Complete') : (done ? `✓ S${idx + 1}` : `S${idx + 1}`)}
+          </button>
+        `).join('');
+
+        // Unilateral L/R toggle
+        const lrHtml = ex.unilateral ? `
+          <div class="inline-flex p-0.5 bg-zinc-950 rounded-xl border border-zinc-800">
+            <button type="button" data-side-btn="${ex.id}" data-side="L"
+              class="h-8 w-9 rounded-lg text-xs font-extrabold transition ${st.side === 'L' ? 'bg-orange-600 text-white' : 'text-zinc-400'}">L</button>
+            <button type="button" data-side-btn="${ex.id}" data-side="R"
+              class="h-8 w-9 rounded-lg text-xs font-extrabold transition ${st.side === 'R' ? 'bg-orange-600 text-white' : 'text-zinc-400'}">R</button>
+          </div>
+        ` : '';
+
+        // Rep stepper (hide for pure toggle or pure timer)
+        const repStepperHtml = (!ex.isToggle && !ex.timerSeconds) ? `
+          <div class="inline-flex items-center gap-2 bg-zinc-950 px-2 py-1 rounded-xl border border-zinc-800">
+            <button type="button" data-rep-btn="${ex.id}" data-delta="-1"
+              class="h-8 w-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-base active:scale-90 transition">−</button>
+            <span class="text-sm font-extrabold text-white tabular-nums min-w-[36px] text-center">${st.reps} <span class="text-[10px] font-medium text-zinc-400">reps</span></span>
+            <button type="button" data-rep-btn="${ex.id}" data-delta="1"
+              class="h-8 w-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-base active:scale-90 transition">+</button>
+          </div>
+        ` : '';
+
+        // Built-in Countdown Timer for hold-based cards
+        let timerHtml = '';
+        if (ex.timerSeconds) {
+          const t = getCardTimer(ex);
+          const pct = (t.remaining / t.duration) * 100;
+          timerHtml = `
+            <div class="mt-3 p-3 rounded-2xl bg-zinc-950 border border-zinc-800/90 space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Hold Timer</span>
+                  <div id="timer-disp-${ex.id}" class="text-xl font-black text-white tabular-nums">${formatTime(t.remaining)}</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="timer-btn-${ex.id}" type="button" data-timer-toggle="${ex.id}" data-timer-sec="${ex.timerSeconds}"
+                    class="h-9 px-4 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold active:scale-95 transition">
+                    ${t.running ? 'Pause' : 'Start'}
+                  </button>
+                  <button type="button" data-timer-reset="${ex.id}"
+                    class="h-9 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold active:scale-95 transition">
+                    Reset
+                  </button>
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                <div id="timer-bar-${ex.id}" class="h-full bg-orange-500 transition-all duration-300" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <article class="rounded-2xl p-4 bg-zinc-900 border transition-all ${allDone ? 'border-orange-500/40 bg-zinc-900/80' : 'border-zinc-800/90'}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-[15px] font-bold text-white leading-snug ${allDone ? 'text-orange-300' : ''}">${ex.name}</h3>
+                <p class="text-xs font-semibold text-orange-400/90 mt-0.5">${ex.targetText}</p>
+              </div>
+              <button type="button" data-cue-toggle="${ex.id}"
+                class="shrink-0 h-8 px-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
+                Form Cue
+                <svg class="w-3.5 h-3.5 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Collapsible Form Cue -->
+            <div id="cue-${ex.id}" class="cue-content">
+              <div class="cue-inner">
+                <p class="mt-2.5 p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-300 leading-relaxed">
+                  ${ex.cue}
+                </p>
+              </div>
+            </div>
+
+            ${timerHtml}
+
+            <!-- Controls Row: Set Buttons + Unilateral/Reps -->
+            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                ${setCircles}
+              </div>
+              <div class="flex items-center gap-2">
+                ${lrHtml}
+                ${repStepperHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      });
+
+      // Finish & Log Session CTA
+      html += `
+        <button id="completeSessionBtn" type="button"
+          class="w-full py-4 mt-2 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-extrabold text-sm shadow-lg shadow-orange-950/50 active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <span>Complete &amp; Log ${state.activeTab === 'dayA' ? 'Day A' : state.activeTab === 'dayB' ? 'Day B' : 'Primer'}</span>
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          </svg>
+        </button>
+      `;
+
+      return html;
+    }
+
+    function renderLogView() {
+      const items = state.history.length > 0
+        ? state.history.map(item => `
+            <div class="flex items-center justify-between p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800">
+              <div>
+                <p class="text-sm font-bold text-white">${item.day}</p>
+                <p class="text-xs text-zinc-400 mt-0.5">${item.date} • <span class="text-orange-400 font-semibold">${item.phase}</span></p>
+              </div>
+              <span class="h-7 px-2.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-bold flex items-center">Done</span>
+            </div>
+          `).join('')
+        : `<div class="text-center py-10 px-4 rounded-2xl bg-zinc-900/60 border border-dashed border-zinc-800">
+             <p class="text-sm font-semibold text-zinc-400">No sessions logged yet.</p>
+             <p class="text-xs text-zinc-500 mt-1">Complete a Primer, Day A, or Day B workout to start your streak.</p>
+           </div>`;
+
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">Session History</h2>
+              <p class="text-xs text-zinc-400">${state.history.length} total logged sessions</p>
+            </div>
+            <button onclick="resetToday()" type="button" class="text-xs font-bold text-zinc-300 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 active:scale-95 transition">
+              Reset Today
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Current Streak</p>
+              <p class="text-2xl font-black text-orange-400 mt-1">🔥 ${state.streak} <span class="text-xs font-semibold text-zinc-400">days</span></p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Active Phase</p>
+              <p class="text-2xl font-black text-white mt-1">P${state.phase} <span class="text-xs font-semibold text-zinc-400">Wks ${state.phase === 1 ? '1–2' : state.phase === 2 ? '3–4' : '5–6'}</span></p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            ${items}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderHeaderControls();
+      const main = document.getElementById('appMain');
+      main.innerHTML = state.activeTab === 'log' ? renderLogView() : renderWorkoutView();
+      attachDynamicHandlers();
+    }
+
+    function attachDynamicHandlers() {
+      // Set toggle buttons
+      document.querySelectorAll('[data-toggle-set]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const exId = btn.dataset.toggleSet;
+          const idx = Number(btn.dataset.setIdx);
+          if (state.progress[exId]) {
+            state.progress[exId].setsDone[idx] = !state.progress[exId].setsDone[idx];
+            saveState();
+            render();
+          }
+        });
+      });
+
+      // Unilateral L/R toggle
+      document.querySelectorAll('[data-side-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const exId = btn.dataset.sideBtn;
+          if (state.progress[exId]) {
+            state.progress[exId].side = btn.dataset.side;
+            saveState();
+            render();
+          }
+        });
+      });
+
+      // Rep stepper
+      document.querySelectorAll('[data-rep-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const exId = btn.dataset.repBtn;
+          const delta = Number(btn.dataset.delta);
+          if (state.progress[exId]) {
+            state.progress[exId].reps = Math.max(1, state.progress[exId].reps + delta);
+            saveState();
+            render();
+          }
+        });
+      });
+
+      // Form Cue collapsible
+      document.querySelectorAll('[data-cue-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const el = document.getElementById(`cue-${btn.dataset.cueToggle}`);
+          if (el) el.classList.toggle('open');
+        });
+      });
+
+      // Card Timer buttons
+      document.querySelectorAll('[data-timer-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          toggleCardTimer(btn.dataset.timerToggle, Number(btn.dataset.timerSec));
+        });
+      });
+      document.querySelectorAll('[data-timer-reset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          resetCardTimer(btn.dataset.timerReset);
+        });
+      });
+
+      // Complete session button
+      const completeBtn = document.getElementById('completeSessionBtn');
+      if (completeBtn) {
+        completeBtn.addEventListener('click', completeCurrentSession);
+      }
+    }
+
+    // =========================================================================
+    // 8. STATIC EVENT LISTENERS & INIT
+    // =========================================================================
+    document.querySelectorAll('.phase-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.phase = Number(btn.dataset.phase);
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Global Rest Timer controls
+    document.getElementById('restToggleBtn').addEventListener('click', toggleRestTimer);
+    document.getElementById('restResetBtn').addEventListener('click', resetRestTimer);
+    document.querySelectorAll('.rest-adjust-btn').forEach(btn => {
+      btn.addEventListener('click', () => adjustRestTimer(Number(btn.dataset.restAdd)));
+    });
+
+    // Guardrails modal
+    const modal = document.getElementById('guardrailsModal');
+    const openModal = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };
+    const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+    document.getElementById('openGuardrailsBtn').addEventListener('click', openModal);
+    document.getElementById('closeGuardrailsBtn').addEventListener('click', closeModal);
+    document.getElementById('gotItGuardrailsBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    // Initial render
+    updateRestTimerUI();
+    render();
+  </script>
+</body>
+</html>
